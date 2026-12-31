@@ -32,7 +32,11 @@ class VectorDB:
 
         self.model_name = model_name
         self.model = SentenceTransformer(model_name)
-        self.dim = self.model.get_sentence_embedding_dimension()
+        # Renamed in sentence-transformers 5.x; fall back for older versions.
+        get_dim = getattr(
+            self.model, "get_embedding_dimension", None
+        ) or self.model.get_sentence_embedding_dimension
+        self.dim = get_dim()
         self.texts: list[str] = []
         self.meta: list[dict] = []
         self.vectors = np.empty((0, self.dim), dtype=np.float32)
